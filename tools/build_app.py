@@ -117,9 +117,9 @@ function mapRow(r){const st=pdate(r.starts_on),en=r.ends_on?pdate(r.ends_on):st;
   return {id:r.id,cat:CAT[r.category]?r.category:"outros",t:r.title,act:r.artist||r.title,v:r.venue,a:r.address||"",d,end:en,h:r.start_time?r.start_time.slice(0,5):"",
    p:r.is_free?0:(r.price_min==null?null:+r.price_min),p2:r.price_max==null?null:+r.price_max,ptext:r.price_text,url:r.ticket_url||r.source_url||"",site:host(r.ticket_url||r.source_url),
    src:r.source_url||r.ticket_url,srcSite:host(r.source_url||r.ticket_url),ds:[r.description_pt||"",r.description_en||r.description_pt||""],lu:[],feat:!!r.featured}}
-const KEYS=["ob","name","gender","guest","lang","theme","logged","share","calMine"],SETS=["styles","when","ints","saved","going"];
-function persist(){try{const o={};KEYS.forEach(k=>o[k]=S[k]);SETS.forEach(k=>o[k]=[...S[k]]);o.rated=[...S.rated];o.aff=S.aff;o.done=$("onb").classList.contains("gone");localStorage.setItem("lumo",JSON.stringify(o))}catch(e){}}
-function restore(){try{const o=JSON.parse(localStorage.getItem("lumo")||"null");if(!o)return false;KEYS.forEach(k=>{if(k in o)S[k]=o[k]});SETS.forEach(k=>{if(o[k])S[k]=new Set(o[k])});S.rated=new Map(o.rated||[]);if(o.aff)S.aff=o.aff;return !!o.done}catch(e){return false}}
+const KEYS=["ob","name","gender","guest","lang","theme","logged","share","calMine","req","inv","photo"],SETS=["styles","when","ints","saved","going","friends"];
+function persist(){try{const o={};KEYS.forEach(k=>o[k]=S[k]);SETS.forEach(k=>o[k]=[...S[k]]);o.rated=[...S.rated];o.aff=S.aff;o.done=$("onb").classList.contains("gone");localStorage.setItem("lumo2",JSON.stringify(o))}catch(e){}}
+function restore(){try{const o=JSON.parse(localStorage.getItem("lumo2")||"null");if(!o)return false;KEYS.forEach(k=>{if(k in o)S[k]=o[k]});SETS.forEach(k=>{if(o[k])S[k]=new Set(o[k])});S.rated=new Map(o.rated||[]);if(o.aff)S.aff=o.aff;return !!o.done}catch(e){return false}}
 app.addEventListener("click",()=>setTimeout(persist,0));
 app.addEventListener("input",()=>setTimeout(persist,0));
 async function load(){
@@ -130,8 +130,8 @@ async function load(){
   const ids=new Set(EV.map(e=>e.id));[...S.going].forEach(x=>{if(!ids.has(x))S.going.delete(x)});[...S.saved].forEach(x=>{if(!ids.has(x))S.saved.delete(x)});
   // demo friends: give them some real events
   const fr=Object.keys(FR);fr.forEach((f,i)=>{FR[f].go=EV.filter((e,j)=>(j+i)%5===0).slice(0,3).map(e=>e.id)});
-  if(EV.length>3&&!S.inv.length&&!localStorage.getItem("lumo-inv-seen"))S.inv=[{from:"tiago",ev:EV[Math.min(3,EV.length-1)].id}];
 }
+app.addEventListener("change",ev=>{const f=ev.target.id==="phin"&&ev.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const z=320,c=document.createElement("canvas"),m=Math.min(im.width,im.height);c.width=c.height=z;c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);S.photo=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(u);persist();renderProfile()};im.src=u});
 S.day=dkey(TODAY);const done=restore();
 if(!Object.keys(S.aff).length)initAff();
 if(!done){S.ob=0;$("onb").classList.remove("gone")}
@@ -147,6 +147,21 @@ rep('$("p-friends").innerHTML=`<div class="pgh"><h2>${t("frT")}</h2>','$("p-frie
 rep('else if(a==="invno"){S.inv.splice(+k,1);','else if(a==="invno"){S.inv.splice(+k,1);try{localStorage.setItem("lumo-inv-seen","1")}catch(e){}')
 rep('else if(a==="invyes"){const v=S.inv.splice(+k,1)[0];','else if(a==="invyes"){const v=S.inv.splice(+k,1)[0];try{localStorage.setItem("lumo-inv-seen","1")}catch(e){}')
 rep('<h5>${t("about")}</h5><p>${esc(e.ds[L()])}</p>','${e.ds[L()]?`<h5>${t("about")}</h5><p>${esc(e.ds[L()])}</p>`:""}')
+
+# --- photos + no learn line (2026-12-04 17:40) ---
+rep('function art(e,plain){','function art(e,plain){return art0(e,1)+(e.img?`<img class="ph" src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:"")}\nfunction art0(e,plain){')
+rep('$("hart").innerHTML=art(e,1);','$("hart").innerHTML=art0(e,1);')
+rep('<small class="learn" id="learn"></small>','')
+rep('  learnLine();\n','')
+rep('return {id:r.id,','return {img:r.image_url||"",id:r.id,')
+rep('</style>','.art img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}\n.art:has(img.ph)::after{display:none}\n</style>')
+
+# --- 17:43: fresh account, no notif banner, profile photo ---
+rep('  ${nn?`<button class="nbar glass" data-a="notif">${av(S.req[0]||S.inv[0].from,30)}<span>${S.req.length?esc(FR[S.req[0]].n.split(" ")[0])+" "+t("wants"):esc(FR[S.inv[0].from].n.split(" ")[0])+" "+t("invYou")}${nn>1?` <em>+${nn-1}</em>`:""}</span>${I.back}</button>`:""}\n','')
+rep('friends:new Set(["rita","tiago","ana","joao"]),req:["marta"]','friends:new Set(),req:[],photo:""')
+rep('<div class="card">${S.logged?`<div class="ava">${esc((S.name||"?").trim().charAt(0).toUpperCase())}</div>','<div class="card">${S.logged?`<label class="ava" title="Foto">${S.photo?`<img src="${S.photo}" alt="">`:esc((S.name||"?").trim().charAt(0).toUpperCase())}<i>+</i><input type="file" accept="image/*" id="phin" hidden></label>')
+rep('`<div class="ava">?</div><h4>${t("guestT")}</h4>','`<label class="ava" title="Foto">${S.photo?`<img src="${S.photo}" alt="">`:"?"}<i>+</i><input type="file" accept="image/*" id="phin" hidden></label><h4>${t("guestT")}</h4>')
+rep('</style>','.ava{position:relative;cursor:pointer}.ava img{width:100%;height:100%;object-fit:cover;border-radius:50%}.ava i{position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:var(--card);color:var(--ink);font-style:normal;font-size:15px;line-height:20px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}\n</style>')
 s=s.replace('</body>','</body>\n</html>')
 open(out,'w').write(s)
 print("ok",len(s))
