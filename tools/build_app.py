@@ -28,7 +28,8 @@ s=s.replace('<title>Lumo mockup</title>\n<meta name="claude:viewport-fit-sides" 
 rep('family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap','family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap')
 rep('</style>\n','''/* real app: full screen */
 html,body{margin:0;height:100%;overscroll-behavior:none}
-.stage{padding:0!important;display:block!important;height:100%;gap:0}
+.stage{padding:0!important;display:block!important;position:fixed!important;inset:0!important;height:auto!important;gap:0}
+body[data-t=dark],html:has(body[data-t=dark]){background:#0F0B1A!important}body[data-t=light],html:has(body[data-t=light]){background:#FAF8FF!important}
 .phone{width:100%!important;max-width:560px;margin:0 auto;height:100%!important;min-height:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;background:none!important}
 .app{border-radius:0!important;--sb:max(env(safe-area-inset-top,0px),12px)}
 .tabbar{bottom:calc(10px + env(safe-area-inset-bottom,0px))}

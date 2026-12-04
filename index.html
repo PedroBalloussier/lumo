@@ -441,7 +441,8 @@ body.f2 .app h2,body.f2 .app h3,body.f2 .aside h1{letter-spacing:-.035em}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* real app: full screen */
 html,body{margin:0;height:100%;overscroll-behavior:none}
-.stage{padding:0!important;display:block!important;height:100%;gap:0}
+.stage{padding:0!important;display:block!important;position:fixed!important;inset:0!important;height:auto!important;gap:0}
+body[data-t=dark],html:has(body[data-t=dark]){background:#0F0B1A!important}body[data-t=light],html:has(body[data-t=light]){background:#FAF8FF!important}
 .phone{width:100%!important;max-width:560px;margin:0 auto;height:100%!important;min-height:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;background:none!important}
 .app{border-radius:0!important;--sb:max(env(safe-area-inset-top,0px),12px)}
 .tabbar{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
