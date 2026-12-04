@@ -18,8 +18,11 @@ Esta é a versão de teste (PWA). Os eventos vêm de uma tabela `events` no Supa
 
 A chave do Supabase em `index.html` é a chave pública (publishable). A tabela só permite leitura pública (RLS).
 
+## Contas
+
+Login real com Supabase Auth (email + palavra-passe; Google quando o fornecedor estiver ligado no Supabase). O modo convidado continua. Com conta, o perfil (nome, género, gostos, swipes, eventos "Vou", guardados, foto) fica na tabela `profiles` e os amigos em `friendships` / `invites`, todos com RLS: cada pessoa só lê e muda os seus dados. Os amigos só veem nome, @ID, foto e os eventos "Vou" (se a partilha estiver ligada), através da função `my_social()`. Fotos de perfil no bucket `avatars`. O código está em `tools/auth_block.js` (embutido no `index.html` pelo `build_app.py`).
+
 ## Próximos passos
 
 - Recolha automática e regular de eventos (fase 2)
-- Contas reais e amigos no Supabase (hoje login e amigos são simulados)
 - Google Play: empacotar a PWA como TWA (Bubblewrap) e publicar com uma conta Google Play Developer

@@ -162,6 +162,13 @@ rep('friends:new Set(["rita","tiago","ana","joao"]),req:["marta"]','friends:new 
 rep('<div class="card">${S.logged?`<div class="ava">${esc((S.name||"?").trim().charAt(0).toUpperCase())}</div>','<div class="card">${S.logged?`<label class="ava" title="Foto">${S.photo?`<img src="${S.photo}" alt="">`:esc((S.name||"?").trim().charAt(0).toUpperCase())}<i>+</i><input type="file" accept="image/*" id="phin" hidden></label>')
 rep('`<div class="ava">?</div><h4>${t("guestT")}</h4>','`<label class="ava" title="Foto">${S.photo?`<img src="${S.photo}" alt="">`:"?"}<i>+</i><input type="file" accept="image/*" id="phin" hidden></label><h4>${t("guestT")}</h4>')
 rep('</style>','.ava{position:relative;cursor:pointer}.ava img{width:100%;height:100%;object-fit:cover;border-radius:50%}.ava i{position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:var(--card);color:var(--ink);font-style:normal;font-size:15px;line-height:20px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}\n</style>')
+
+# --- accounts: Supabase Auth (tools/auth_block.js), 2026-12-04 ---
+import os
+AUTH=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"auth_block.js")).read()
+rep('<script>\n{','<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>\n<script>\n{')
+rep('\n}\n</script>','\n'+AUTH+'\n}\n</script>')
+rep('document.querySelectorAll(`[data-a=save][data-id=${id}]`)','document.querySelectorAll(`[data-a=save][data-id="${id}"]`)')
 s=s.replace('</body>','</body>\n</html>')
 open(out,'w').write(s)
 print("ok",len(s))
