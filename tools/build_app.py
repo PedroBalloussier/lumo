@@ -124,7 +124,7 @@ app.addEventListener("click",()=>setTimeout(persist,0));
 app.addEventListener("input",()=>setTimeout(persist,0));
 async function load(){
   const today=dkey(TODAY);
-  const r=await fetch(`${SUPA}/rest/v1/events?select=*&or=(starts_on.gte.${today},ends_on.gte.${today})&order=starts_on.asc,start_time.asc&limit=500`,{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
+  const r=await fetch(`${SUPA}/rest/v1/events?select=*&batch=eq.2&or=(starts_on.gte.${today},ends_on.gte.${today})&order=starts_on.asc,start_time.asc&limit=500`,{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
   if(!r.ok)throw new Error("HTTP "+r.status);
   EV=(await r.json()).map(mapRow);
   const ids=new Set(EV.map(e=>e.id));[...S.going].forEach(x=>{if(!ids.has(x))S.going.delete(x)});[...S.saved].forEach(x=>{if(!ids.has(x))S.saved.delete(x)});
