@@ -447,6 +447,8 @@ body[data-t=dark],html:has(body[data-t=dark]){background:#0F0B1A!important}body[
 .app{border-radius:0!important;--sb:max(env(safe-area-inset-top,0px),12px)}
 .tabbar{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .dbar{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.dbar:not(.open){transform:translateY(calc(100% + 80px + env(safe-area-inset-bottom,0px)));visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
+.dbar.open{visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .calnav{display:flex;gap:6px}
 .calnav button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .calnav svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:2.4}
