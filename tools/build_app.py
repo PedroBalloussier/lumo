@@ -28,7 +28,7 @@ s=s.replace('<title>Lumo mockup</title>\n<meta name="claude:viewport-fit-sides" 
 rep('family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap','family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap')
 rep('</style>\n','''/* real app: full screen */
 html,body{margin:0;height:100%;overscroll-behavior:none}
-.stage{padding:0!important;display:block!important;position:fixed!important;inset:0!important;height:auto!important;gap:0}
+.stage{padding:0!important;display:block!important;position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;height:100vh!important;height:100lvh!important;height:var(--fullh,100lvh)!important;gap:0}
 body[data-t=dark],html:has(body[data-t=dark]){background:#0F0B1A!important}body[data-t=light],html:has(body[data-t=light]){background:#FAF8FF!important}
 .phone{width:100%!important;max-width:560px;margin:0 auto;height:100%!important;min-height:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;background:none!important}
 .app{border-radius:0!important;--sb:max(env(safe-area-inset-top,0px),12px)}
@@ -135,6 +135,7 @@ async function load(){
   const fr=Object.keys(FR);fr.forEach((f,i)=>{FR[f].go=EV.filter((e,j)=>(j+i)%5===0).slice(0,3).map(e=>e.id)});
 }
 app.addEventListener("change",ev=>{const f=ev.target.id==="phin"&&ev.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const z=320,c=document.createElement("canvas"),m=Math.min(im.width,im.height);c.width=c.height=z;c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);S.photo=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(u);persist();renderProfile()};im.src=u});
+(function(){function fh(){var h=window.navigator.standalone?Math.max(screen.height,window.innerHeight):window.innerHeight;document.documentElement.style.setProperty("--fullh",h+"px")}fh();addEventListener("resize",fh);addEventListener("orientationchange",function(){setTimeout(fh,300)})})();
 S.day=dkey(TODAY);const done=restore();
 if(!Object.keys(S.aff).length)initAff();
 if(!done){S.ob=0;$("onb").classList.remove("gone")}
