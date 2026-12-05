@@ -859,12 +859,12 @@ const myLink=()=>AU.prof?HOME+"?add="+encodeURIComponent(AU.prof.handle):HOME;
 Object.assign(T.pt,{userS:"Sessão iniciada. Os teus gostos, eventos e amigos ficam guardados na tua conta.",emailS:"Se essa pessoa já tiver conta na Lumo, recebe o teu pedido.",
   loginS:"É opcional. Guarda os teus gostos, eventos e amigos em qualquer dispositivo.",auOut:"Terminar sessão",auEmailP:"o.teu@email.com",auNameP:"O teu nome",auPassP:"Palavra-passe (mín. 6)",auHave:"Já tenho conta · Entrar",auNew:"Ainda não tens conta? Criar conta",auIn:"Entrar",auUp:"Criar conta",auForgot:"Esqueci-me da palavra-passe",
   auCheckT:"Confirma o teu email",auCheckS:"Enviámos um link para #. Abre-o para ativar a conta e depois entra aqui com a tua palavra-passe.",auBack:"Voltar",
-  auBad:"Email ou palavra-passe errados.",auNotConf:"Ainda não confirmaste o email",auNotConfS:"Abre o link que te enviámos.",auResetS:"Enviámos um link para mudares a palavra-passe.",auNewT:"Nova palavra-passe",auSave:"Guardar",auSaved:"Palavra-passe alterada",auOr:"ou",auErr:"Não foi possível entrar",auNoSb:"Sem ligação ao servidor de contas.",auFrLogin:"Entra para adicionar amigos",auFrLoginS:"Com conta, os teus amigos veem os eventos a que vais e podes convidá-los.",
+  auBad:"Email ou palavra-passe errados.",auNotConf:"Ainda não confirmaste o email",auNotConfS:"Abre o link que te enviámos.",auResetS:"Enviámos um link para mudares a palavra-passe.",auNewT:"Nova palavra-passe",auChange:"Mudar palavra-passe",auSave:"Guardar",auSaved:"Palavra-passe alterada",auOr:"ou",auErr:"Não foi possível entrar",auNoSb:"Sem ligação ao servidor de contas.",auFrLogin:"Entra para adicionar amigos",auFrLoginS:"Com conta, os teus amigos veem os eventos a que vais e podes convidá-los.",
   auSent:"Pedido enviado",auNF:"Ainda não está na Lumo",auNFs:"Envia-lhe o teu link para se juntar.",auAlready:"Já são amigos",auSelf:"Esse és tu 🙂",auAcc:"Agora são amigos",auHandle:"O teu ID"});
 Object.assign(T.en,{userS:"Signed in. Your tastes, events and friends are saved to your account.",emailS:"If they already have a Lumo account, they get your request.",
   loginS:"Optional. Keep your tastes, events and friends on any device.",auOut:"Sign out",auEmailP:"your@email.com",auNameP:"Your name",auPassP:"Password (min. 6)",auHave:"I have an account · Sign in",auNew:"No account yet? Create one",auIn:"Sign in",auUp:"Create account",auForgot:"Forgot password",
   auCheckT:"Confirm your email",auCheckS:"We sent a link to #. Open it to activate your account, then sign in here with your password.",auBack:"Back",
-  auBad:"Wrong email or password.",auNotConf:"You haven't confirmed your email yet",auNotConfS:"Open the link we sent you.",auResetS:"We sent you a link to change your password.",auNewT:"New password",auSave:"Save",auSaved:"Password changed",auOr:"or",auErr:"Couldn't sign in",auNoSb:"Can't reach the account server.",auFrLogin:"Sign in to add friends",auFrLoginS:"With an account, friends see the events you're going to and you can invite them.",
+  auBad:"Wrong email or password.",auNotConf:"You haven't confirmed your email yet",auNotConfS:"Open the link we sent you.",auResetS:"We sent you a link to change your password.",auNewT:"New password",auChange:"Change password",auSave:"Save",auSaved:"Password changed",auOr:"or",auErr:"Couldn't sign in",auNoSb:"Can't reach the account server.",auFrLogin:"Sign in to add friends",auFrLoginS:"With an account, friends see the events you're going to and you can invite them.",
   auSent:"Request sent",auNF:"Not on Lumo yet",auNFs:"Send them your link so they can join.",auAlready:"You're already friends",auSelf:"That's you 🙂",auAcc:"You're now friends",auHandle:"Your ID"});
 const GRAD=[["#FF8A3D","#EC4899"],["#3B82F6","#22D3EE"],["#8B5CF6","#F472B6"],["#10B981","#3B82F6"],["#F59E0B","#8B5CF6"]];
 const gOf=id=>GRAD[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%GRAD.length];
@@ -956,7 +956,7 @@ async function auSignOut(){
 loginSheet=function(){
   const st=AU.step,up=st==="up";
   $("mbox").innerHTML=st==="check"?`<h3>${t("auCheckT")}</h3><p>${t("auCheckS").replace("#",esc(AU.email))}</p><button class="btn g" data-a="au-in">${t("auIn")}</button>`:
-   st==="newpass"?`<h3>${t("auNewT")}</h3><form class="auf" data-f="aunew"><input id="aunew" type="password" autocomplete="new-password" placeholder="${t("auPassP")}" minlength="6"><button class="btn g" type="submit">${t("auSave")}</button></form>`:
+   st==="newpass"?`<h3>${t("auNewT")}</h3><form class="auf" data-f="aunew"><input id="aunew" type="password" autocomplete="new-password" placeholder="${t("auPassP")}" minlength="6"><button class="btn g" type="submit">${t("auSave")}</button></form><button class="btn" style="border:0" data-a="close">${t("later")}</button>`:
    `<h3>${up?t("createT"):t("loginT")}</h3><p>${up?t("createS"):t("loginS")}</p>
     <form class="auf" data-f="auemail">${up?`<input id="auname" autocomplete="name" placeholder="${t("auNameP")}" value="${esc(S.name||"")}">`:""}<input id="auemail" type="email" autocomplete="email" placeholder="${t("auEmailP")}" value="${esc(AU.email)}"><input id="aupass" type="password" autocomplete="${up?"new-password":"current-password"}" placeholder="${t("auPassP")}">
     <button class="btn g" type="submit" data-m="${up?"up":"in"}">${up?t("auUp"):t("auIn")}</button></form>
@@ -976,7 +976,7 @@ const renderProfile0=renderProfile;
 renderProfile=function(){
   renderProfile0();
   const c=$("p-profile").querySelector(".card");if(!c||!S.logged||!AU.prof)return;
-  c.insertAdjacentHTML("beforeend",`<p style="margin:6px 0 0;font-size:13px">${esc(AU.user.email||"")}<br>${t("auHandle")}: <b>@${esc(AU.prof.handle)}</b></p><button class="btn" style="margin-top:12px" data-a="au-out">${t("auOut")}</button>`);
+  c.insertAdjacentHTML("beforeend",`<p style="margin:6px 0 0;font-size:13px">${esc(AU.user.email||"")}<br>${t("auHandle")}: <b>@${esc(AU.prof.handle)}</b></p><button class="btn" style="margin-top:12px" data-a="au-pw">${t("auChange")}</button><button class="btn" style="margin-top:12px" data-a="au-out">${t("auOut")}</button>`);
 };
 const renderFriends0=renderFriends;
 renderFriends=function(){
@@ -1001,6 +1001,7 @@ document.addEventListener("click",async ev=>{
   else if(a==="au-in"||a==="dologin"){stop();AU.step="in";loginSheet()}
   else if(a==="au-forgot"){stop();auEmail("forgot")}
   else if(a==="au-out"){stop();auSignOut()}
+  else if(a==="au-pw"){stop();AU.step="newpass";loginSheet();setTimeout(()=>{const i=$("aunew");if(i)i.focus()},50)}
   else if(a==="login"){stop();AU.step="in";loginSheet()}
   else if(!AU.user&&(a==="addfr"||a==="invite"||a==="notif")){stop();loginSheet();toast(t("auFrLogin"))}
   else if(!AU.user)return;
