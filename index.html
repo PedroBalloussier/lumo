@@ -445,8 +445,8 @@ html,body{margin:0;height:100%;overscroll-behavior:none}
 body[data-t=dark],html:has(body[data-t=dark]){background:#0F0B1A!important}body[data-t=light],html:has(body[data-t=light]){background:#FAF8FF!important}
 .phone{width:100%!important;max-width:560px;margin:0 auto;height:100%!important;min-height:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;background:none!important}
 .app{border-radius:0!important;--sb:max(env(safe-area-inset-top,0px),12px)}
-.tabbar{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-.dbar{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.tabbar{bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 16px))}
+.dbar{bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 16px))}
 .dbar:not(.open){transform:translateY(calc(100% + 80px + env(safe-area-inset-bottom,0px)));visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
 .dbar.open{visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .calnav{display:flex;gap:6px}
