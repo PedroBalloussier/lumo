@@ -28,7 +28,8 @@ s=s.replace('<title>Lumo mockup</title>\n<meta name="claude:viewport-fit-sides" 
 rep('family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap','family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap')
 rep('</style>\n','''/* real app: full screen */
 html,body{margin:0;height:100%;overscroll-behavior:none}
-.stage{padding:0!important;display:block!important;position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;height:100vh!important;height:100lvh!important;height:var(--fullh,100lvh)!important;gap:0}
+html,body{height:100%;height:100dvh!important;overflow:hidden}
+.stage{padding:0!important;display:block!important;position:relative!important;height:100%!important;height:100dvh!important;min-height:0!important;gap:0}
 body[data-t=dark],html:has(body[data-t=dark]){background:#0F0B1A!important}body[data-t=light],html:has(body[data-t=light]){background:#FAF8FF!important}
 .phone{width:100%!important;max-width:560px;margin:0 auto;height:100%!important;min-height:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;background:none!important}
 .app{border-radius:0!important;--sb:max(env(safe-area-inset-top,0px),12px)}
@@ -125,22 +126,33 @@ function persist(){try{const o={};KEYS.forEach(k=>o[k]=S[k]);SETS.forEach(k=>o[k
 function restore(){try{const o=JSON.parse(localStorage.getItem("lumo2")||"null");if(!o)return false;KEYS.forEach(k=>{if(k in o)S[k]=o[k]});SETS.forEach(k=>{if(o[k])S[k]=new Set(o[k])});S.rated=new Map(o.rated||[]);if(o.aff)S.aff=o.aff;return !!o.done}catch(e){return false}}
 app.addEventListener("click",()=>setTimeout(persist,0));
 app.addEventListener("input",()=>setTimeout(persist,0));
+async function fetchEv(){
+  const today=dkey(TODAY),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+  try{const r=await fetch(`${SUPA}/rest/v1/events?select=*&batch=eq.2&or=(starts_on.gte.${today},ends_on.gte.${today})&order=starts_on.asc,start_time.asc&limit=500`,{headers:{apikey:KEY,Authorization:"Bearer "+KEY},signal:ctl.signal,cache:"no-store"});
+    if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}
+  catch(e){throw new Error(e.name==="AbortError"?(S.lang==="pt"?"A ligação está lenta.":"Slow connection."):e.message)}finally{clearTimeout(tm)}
+}
+function setEv(rows){
+  const today=dkey(TODAY);EV=rows.filter(r=>(r.ends_on||r.starts_on)>=today).map(mapRow);
+  const fr=Object.keys(FR);fr.forEach((f,i)=>{if(!FR[f].h)FR[f].go=EV.filter((e,j)=>(j+i)%5===0).slice(0,3).map(e=>e.id)});
+}
 async function load(){
-  const today=dkey(TODAY);
-  const r=await fetch(`${SUPA}/rest/v1/events?select=*&batch=eq.2&or=(starts_on.gte.${today},ends_on.gte.${today})&order=starts_on.asc,start_time.asc&limit=500`,{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  EV=(await r.json()).map(mapRow);
-  const ids=new Set(EV.map(e=>e.id));[...S.going].forEach(x=>{if(!ids.has(x))S.going.delete(x)});[...S.saved].forEach(x=>{if(!ids.has(x))S.saved.delete(x)});
-  // demo friends: give them some real events
-  const fr=Object.keys(FR);fr.forEach((f,i)=>{FR[f].go=EV.filter((e,j)=>(j+i)%5===0).slice(0,3).map(e=>e.id)});
+  let cached=null;try{cached=JSON.parse(localStorage.getItem("lumo-ev")||"null")}catch(e){}
+  if(cached&&cached.length){setEv(cached);renderAll()}
+  let rows=null,err=null;
+  for(let k=0;k<2&&!rows;k++){try{rows=await fetchEv()}catch(e){err=e}}
+  if(rows){setEv(rows);try{localStorage.setItem("lumo-ev",JSON.stringify(rows))}catch(e){}
+    const ids=new Set(EV.map(e=>e.id));[...S.going].forEach(x=>{if(!ids.has(x))S.going.delete(x)});[...S.saved].forEach(x=>{if(!ids.has(x))S.saved.delete(x)});return}
+  if(!EV.length)throw err;
 }
 app.addEventListener("change",ev=>{const f=ev.target.id==="phin"&&ev.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const z=320,c=document.createElement("canvas"),m=Math.min(im.width,im.height);c.width=c.height=z;c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);S.photo=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(u);persist();renderProfile()};im.src=u});
-(function(){function fh(){var h=window.navigator.standalone?Math.max(screen.height,window.innerHeight):window.innerHeight;document.documentElement.style.setProperty("--fullh",h+"px")}fh();addEventListener("resize",fh);addEventListener("orientationchange",function(){setTimeout(fh,300)})})();
 S.day=dkey(TODAY);const done=restore();
 if(!Object.keys(S.aff).length)initAff();
 if(!done){S.ob=0;$("onb").classList.remove("gone")}
-renderAll();$("p-home").insertAdjacentHTML("beforeend",`<div class="loading">A carregar eventos…</div>`);
-load().then(()=>{renderAll()}).catch(err=>{$("p-home").innerHTML=`<div class="loading" style="padding-top:120px"><b>Não foi possível carregar os eventos.</b><br>${esc(err.message)}<br><br><button class="btn g" onclick="location.reload()">Tentar de novo</button></div>`});
+renderAll();
+const evMsg=h=>{let m=$("evmsg");if(!m){m=document.createElement("div");m.id="evmsg";m.className="loading";$("p-home").insertBefore(m,$("p-home").children[1]||null)}m.innerHTML=h;if(!h)m.remove()};
+if(!EV.length)evMsg(S.lang==="pt"?"A carregar eventos…":"Loading events…");
+load().then(()=>{evMsg("");renderAll()}).catch(err=>{renderAll();evMsg(`<b>${S.lang==="pt"?"Não foi possível carregar os eventos.":"Couldn't load events."}</b><br>${esc(err.message)}<br><br><button class="btn g" onclick="location.reload()">${S.lang==="pt"?"Tentar de novo":"Try again"}</button>`)});
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));'''
 rep('BOOT_PLACEHOLDER',boot)
 # hero guard when EV empty
